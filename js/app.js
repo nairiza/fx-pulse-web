@@ -4,9 +4,12 @@ import { convertAmount, formatMoney } from "./converter.js";
 import { saveRatesCache, loadRatesCache } from "./cache.js";
 import { loadHistory, appendHistory, clearHistory } from "./history.js";
 import { downloadHistoryJson } from "./exporter.js";
+import { QUICK_AMOUNTS } from "./quick-amounts.js";
+import { getInverseRate, buildComparisonRows } from "./comparison.js";
 
 const connectionBadge = document.getElementById("connectionBadge");
 const amountInput = document.getElementById("amountInput");
+const quickAmountsBar = document.getElementById("quickAmountsBar");
 const fromSelect = document.getElementById("fromSelect");
 const toSelect = document.getElementById("toSelect");
 const swapBtn = document.getElementById("swapBtn");
@@ -15,6 +18,10 @@ const refreshBtn = document.getElementById("refreshBtn");
 const statusMsg = document.getElementById("statusMsg");
 const resultMain = document.getElementById("resultMain");
 const rateMeta = document.getElementById("rateMeta");
+const inverseMeta = document.getElementById("inverseMeta");
+const thFrom = document.getElementById("thFrom");
+const thTo = document.getElementById("thTo");
+const comparisonBody = document.getElementById("comparisonBody");
 const exportBtn = document.getElementById("exportBtn");
 const clearHistoryBtn = document.getElementById("clearHistoryBtn");
 const historyList = document.getElementById("historyList");
@@ -39,6 +46,38 @@ function populateSelects() {
   }
   fromSelect.value = "USD";
   toSelect.value = "PEN";
+}
+
+function renderQuickAmounts() {
+  quickAmountsBar.innerHTML = "";
+  for (const val of QUICK_AMOUNTS) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "amount-chip";
+    btn.textContent = String(val);
+    btn.addEventListener("click", () => {
+      amountInput.value = String(val);
+      handleConvert();
+    });
+    quickAmountsBar.appendChild(btn);
+  }
+}
+
+function renderComparisonTable(fromCode, toCode) {
+  if (!activeRates) return;
+  thFrom.textContent = fromCode;
+  thTo.textContent = toCode;
+  comparisonBody.innerHTML = "";
+
+  const rows = buildComparisonRows(fromCode, toCode, activeRates);
+  for (const row of rows) {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td>${formatMoney(row.input, row.from)}</td>
+      <td>${formatMoney(row.output, row.to)}</td>
+    `;
+    comparisonBody.appendChild(tr);
+  }
 }
 
 function renderHistory(items) {
@@ -105,8 +144,12 @@ async function handleConvert() {
       activeRates
     );
 
+    const inverse = getInverseRate(result.unitRate);
     resultMain.textContent = `${formatMoney(result.amount, result.from)} = ${formatMoney(result.converted, result.to)}`;
     rateMeta.textContent = `1 ${result.from} = ${result.unitRate.toFixed(4)} ${result.to} · Actualizado: ${result.rateUpdatedAt}`;
+    inverseMeta.textContent = `Tasa inversa: 1 ${result.to} = ${inverse.toFixed(4)} ${result.from}`;
+
+    renderComparisonTable(result.from, result.to);
 
     const updated = await appendHistory({
       ...result,
@@ -119,16 +162,24 @@ async function handleConvert() {
   }
 }
 
-swapBtn.addEventListener("click", () => {
+function swapCurrencies() {
   const prevFrom = fromSelect.value;
   fromSelect.value = toSelect.value;
   toSelect.value = prevFrom;
   handleConvert();
-});
+}
 
+swapBtn.addEventListener("click", swapCurrencies);
 convertBtn.addEventListener("click", handleConvert);
 amountInput.addEventListener("keydown", (e) => {
   if (e.key === "Enter") handleConvert();
+});
+
+document.addEventListener("keydown", (e) => {
+  if (e.altKey && e.key.toLowerCase() === "s") {
+    e.preventDefault();
+    swapCurrencies();
+  }
 });
 
 refreshBtn.addEventListener("click", async () => {
@@ -153,6 +204,7 @@ clearHistoryBtn.addEventListener("click", () => {
 
 async function init() {
   populateSelects();
+  renderQuickAmounts();
   renderHistory(await loadHistory());
   const ok = await syncRates();
   if (ok) await handleConvert();
