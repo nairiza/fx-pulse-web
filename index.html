@@ -1,0 +1,66 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FxPulse — Conversor de Divisas</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <main class="app-shell">
+    <header class="glass-card header-card">
+      <div class="header-top">
+        <h1>FxPulse</h1>
+        <span id="connectionBadge" class="badge">Conectando…</span>
+      </div>
+      <p class="subtitle">Tipos de cambio en tiempo real con respaldo automático</p>
+    </header>
+
+    <section class="glass-card converter-card">
+      <div class="field-group">
+        <label for="amountInput">Monto</label>
+        <input id="amountInput" type="number" min="0" step="any" value="100" inputmode="decimal" />
+      </div>
+
+      <div class="currency-row">
+        <div class="field-group">
+          <label for="fromSelect">De</label>
+          <select id="fromSelect"></select>
+        </div>
+
+        <button id="swapBtn" type="button" class="swap-btn" aria-label="Intercambiar monedas">⇄</button>
+
+        <div class="field-group">
+          <label for="toSelect">A</label>
+          <select id="toSelect"></select>
+        </div>
+      </div>
+
+      <div class="actions-row">
+        <button id="convertBtn" type="button">Convertir</button>
+        <button id="refreshBtn" type="button" class="secondary-btn">Actualizar tasas</button>
+      </div>
+
+      <p id="statusMsg" class="status-msg" aria-live="polite"></p>
+    </section>
+
+    <section class="glass-card result-card">
+      <p id="resultMain" class="result-main">—</p>
+      <p id="rateMeta" class="rate-meta">Esperando conversión…</p>
+    </section>
+
+    <section class="glass-card history-card">
+      <div class="history-header">
+        <h2>Conversiones recientes</h2>
+        <div class="history-actions">
+          <button id="exportBtn" type="button" class="secondary-btn">Exportar JSON</button>
+          <button id="clearHistoryBtn" type="button" class="secondary-btn">Limpiar</button>
+        </div>
+      </div>
+      <ul id="historyList" class="history-list"></ul>
+    </section>
+  </main>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
