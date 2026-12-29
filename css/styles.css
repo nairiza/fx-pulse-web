@@ -157,3 +157,23 @@ button:hover { background: var(--accent-hover); }
 .amount-chip:hover {
   background: rgba(167, 139, 250, 0.32);
 }
+
+.table-card h2 { font-size: 1.05rem; margin-bottom: 0.75rem; }
+
+.quick-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+}
+
+.quick-table th,
+.quick-table td {
+  text-align: left;
+  padding: 0.55rem 0.75rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.quick-table th {
+  color: var(--text-muted);
+  font-weight: 600;
+}

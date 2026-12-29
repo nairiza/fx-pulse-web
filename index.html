@@ -20,6 +20,7 @@
       <div class="field-group">
         <label for="amountInput">Monto</label>
         <input id="amountInput" type="number" min="0" step="any" value="100" inputmode="decimal" />
+        <div id="quickAmountsBar" class="quick-amounts"></div>
       </div>
 
       <div class="currency-row">
@@ -28,7 +29,7 @@
           <select id="fromSelect"></select>
         </div>
 
-        <button id="swapBtn" type="button" class="swap-btn" aria-label="Intercambiar monedas">⇄</button>
+        <button id="swapBtn" type="button" class="swap-btn" title="Intercambiar (Alt+S)" aria-label="Intercambiar monedas">⇄</button>
 
         <div class="field-group">
           <label for="toSelect">A</label>
@@ -47,6 +48,20 @@
     <section class="glass-card result-card">
       <p id="resultMain" class="result-main">—</p>
       <p id="rateMeta" class="rate-meta">Esperando conversión…</p>
+      <p id="inverseMeta" class="rate-meta"></p>
+    </section>
+
+    <section class="glass-card table-card">
+      <h2>Referencia rápida</h2>
+      <table class="quick-table">
+        <thead>
+          <tr>
+            <th id="thFrom">Origen</th>
+            <th id="thTo">Destino</th>
+          </tr>
+        </thead>
+        <tbody id="comparisonBody"></tbody>
+      </table>
     </section>
 
     <section class="glass-card history-card">
