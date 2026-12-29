@@ -41,3 +41,9 @@ Requiere Node.js 18+:
 node tests/converter.test.mjs
 node tests/integrity.test.mjs
 ```
+
+## Novedades v1.1.0
+
+- Montos rápidos (`10`, `50`, `100`, `500`, `1000`).
+- Tasa inversa automática y tabla de referencia rápida.
+- Atajo de teclado `Alt+S` para intercambiar monedas.
